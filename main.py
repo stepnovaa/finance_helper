@@ -65,13 +65,30 @@ def show_statistics():
         if exp["date"].startswith(month):
             total += exp["amount"]
             stats[exp["category"]] = stats.get(exp["category"], 0) + exp["amount"]
-    output = f"Траты за {month}: \n"
-    output += f"Всего: {total}\n\n"
+    if not stats:
+        messagebox.showinfo("Нет данных.","За этот месяц нет трат!")
+        return
+    
+    categories = list(stats.keys())
+    amounts = list(stats.values())
 
-    for cat, val in stats.items():
-        output += f"{cat}: {val} {'*' * int(val//10)}\n"
-        text_output.delete("1.0", tk.END)
-        text_output.insert(tk.END, output)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize = (14, 6))
+
+    ax1.bar(categories, amounts, color = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', "#98D8C8", '#F7DC6F'])
+    ax1.set_title(f"Траты по категориям за: {month}\nВсего: {total:.2f}", fontsize = 12, fontweight = 'bold')
+    ax1.set_xlabel("Категории", fontsize = 10)
+    ax1.set_ylabel("Сумма", fontsize = 10)
+    ax1.tick_params(axis = 'x', rotation = 45)
+    ax1.grid(axis = 'y', alpha = 0.3)
+
+    ax2.pie(amounts, labels = categories, autopct = '%1.1f%%', startangle = 90, 
+            colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', "#98D8C8", '#F7DC6F'])
+    ax2.set_title(f"Распределение трат за {month}: ", fontsize = 12, fontweight = 'bold')
+
+    plt.tight_layout()
+    plt.show()
+
+    
 
 def show_chart():
     data = load_data()
@@ -92,11 +109,13 @@ def show_chart():
     categories = list(stats.keys())
     amounts = list(stats.values())
 
-    plt.figure()
-    plt.bar(category, amount)
-    plt.title(f"Траты по категориям за {month}")
-    plt.xlabel("Категории:")
-    plt.ylabel("Сумма:")
+    plt.figure(figsize = (10,6))
+    plt.bar(category, amount, color = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', "#98D8C8", '#F7DC6F'])
+    plt.title(f"Траты по категориям за {month}", fontsize = 14, fontweight = 'bold')
+    plt.xlabel("Категории:", fontsize = 12 )
+    plt.ylabel("Сумма:", fontsize = 12)
+    plt.xticks(rotation = 45)
+    plt.grid( axis = 'y', alpha = 0.3)
     plt.tight_layout()
     plt.show()
 
